@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>MedCare — Prescription Desktop</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', sans-serif; background: #F7F7F5; color: #1A1A1A; }
+
+/* ── NAV BAR ── */
+.navbar { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; height: 48px; background: #FFF; border-bottom: 0.5px solid #E5E5E3; }
+.nav-left { display: flex; align-items: center; gap: 6px; }
+.logo-icon { width: 26px; height: 26px; border-radius: 6px; background: #1D9E75; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 10px; font-weight: 600; }
+.brand { font-size: 14px; font-weight: 500; margin-right: 20px; }
+.nav-tabs { display: flex; gap: 1px; }
+.nav-tab { padding: 5px 14px; border-radius: 7px; border: none; cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif; background: transparent; color: #6B6B6B; display: flex; align-items: center; gap: 4px; }
+.nav-tab.active { background: #E1F5EE; color: #0F6E56; font-weight: 500; }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.search-input { padding: 5px 10px; border-radius: 6px; border: 0.5px solid #E5E5E3; font-size: 11px; width: 170px; outline: none; font-family: 'DM Sans', sans-serif; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: #1D9E75; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 10px; font-weight: 500; }
+
+/* ── CONTENT ── */
+.content { padding: 18px; }
+
+/* ── PATIENT HEADER ── */
+.patient-header { background: #FFF; border: 0.5px solid #E5E5E3; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+.patient-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+.field { display: flex; flex-direction: column; }
+.field-label { font-size: 10px; font-weight: 600; color: #6B6B6B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.field-input { padding: 6px 10px; border-radius: 6px; border: 0.5px solid #E5E5E3; font-size: 12px; outline: none; font-family: 'DM Sans', sans-serif; color: #1A1A1A; background: #FFF; }
+.field-input:focus { border-color: #1D9E75; }
+.f-name { flex: 1 1 180px; }
+.f-age { flex: 0 0 55px; }
+.f-gender { flex: 0 0 78px; }
+.f-address { flex: 1 1 160px; }
+.f-weight { flex: 0 0 60px; }
+.f-date { flex: 0 0 120px; }
+.f-mobile { flex: 0 0 140px; }
+select.field-input { padding: 6px 4px; }
+
+/* ── TWO COLUMN ── */
+.two-col { display: grid; grid-template-columns: 1fr 0.5px 1.2fr; min-height: 500px; }
+.col-left { padding-right: 18px; }
+.col-divider { background: #E5E5E3; }
+.col-right { padding-left: 18px; }
+.col-title { font-size: 13px; font-weight: 500; margin-bottom: 10px; padding-bottom: 6px; }
+.col-title-left { color: #333; border-bottom: 1px solid #E5E5E3; }
+.col-title-right { color: #0F6E56; border-bottom: 1px solid #1D9E75; }
+
+/* ── EXPANDABLE FIELD ── */
+.exp-field { margin-bottom: 2px; }
+.exp-row { display: flex; align-items: flex-start; gap: 6px; min-height: 28px; }
+.exp-label { font-size: 12px; font-weight: 500; color: #333; padding-top: 4px; }
+.plus-btn { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #D4D4D2; background: transparent; color: #1D9E75; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 2px; flex-shrink: 0; }
+.plus-btn:hover { background: #E1F5EE; border-color: #1D9E75; }
+.plus-sm { width: 18px; height: 18px; font-size: 13px; }
+.exp-tags { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; align-items: center; padding-top: 2px; }
+.tag { font-size: 11px; color: #333; background: #F0F0EE; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; }
+.tag-remove { background: none; border: none; color: #999; cursor: pointer; font-size: 12px; padding: 0; }
+
+/* Expanded panel */
+.exp-panel { margin-top: 4px; padding: 10px; background: #FFF; border: 0.5px solid #E5E5E3; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.exp-added { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.exp-added-tag { font-size: 11px; color: #0F6E56; background: #E1F5EE; padding: 3px 8px 3px 10px; border-radius: 4px; display: inline-flex; align-items: center; gap: 6px; border: 0.5px solid #9FE1CB; }
+.exp-input-row { display: flex; gap: 6px; }
+.exp-input { flex: 1; padding: 6px 10px; border-radius: 6px; font-size: 12px; border: 0.5px solid #E5E5E3; outline: none; background: #F7F7F5; font-family: 'DM Sans', sans-serif; color: #1A1A1A; }
+.btn-add { padding: 6px 10px; border-radius: 6px; border: none; background: #1D9E75; color: #FFF; font-size: 11px; font-weight: 500; cursor: pointer; }
+.btn-done { padding: 6px 10px; border-radius: 6px; border: 0.5px solid #E5E5E3; background: #FFF; color: #6B6B6B; font-size: 11px; cursor: pointer; }
+.suggestions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+.sug-chip { padding: 3px 10px; border-radius: 5px; font-size: 10px; cursor: pointer; border: 0.5px solid #E5E5E3; background: #F7F7F5; color: #333; font-family: 'DM Sans', sans-serif; }
+.sug-chip:hover { background: #E1F5EE; border-color: #1D9E75; color: #0F6E56; }
+
+/* ── AI BAR ── */
+.ai-bar { background: #E1F5EE; border-radius: 8px; padding: 10px; border: 0.5px solid #9FE1CB; margin-bottom: 10px; }
+.ai-header { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; }
+.ai-badge { width: 16px; height: 16px; border-radius: 50%; background: #1D9E75; display: flex; align-items: center; justify-content: center; color: #FFF; font-size: 7px; font-weight: 700; }
+.ai-label { font-size: 11px; font-weight: 500; color: #0F6E56; }
+.ai-input-row { display: flex; gap: 6px; }
+.ai-input { flex: 1; padding: 6px 10px; border-radius: 6px; border: 0.5px solid #E5E5E3; font-size: 11px; outline: none; font-family: 'DM Sans', sans-serif; background: #FFF; }
+.btn-suggest { padding: 6px 14px; border-radius: 6px; border: none; background: #1D9E75; color: #FFF; font-size: 10px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.ai-chips { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+.ai-chip { padding: 3px 10px; border-radius: 6px; font-size: 10px; cursor: pointer; border: 0.5px solid #E5E5E3; background: #FFF; color: #333; font-family: 'DM Sans', sans-serif; }
+.ai-chip.added { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; opacity: 0.6; }
+
+/* ── TEMPLATES ── */
+.templates { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.tpl-chip { padding: 4px 12px; border-radius: 6px; font-size: 10px; cursor: pointer; border: 0.5px solid #E5E5E3; background: #FFF; color: #6B6B6B; font-family: 'DM Sans', sans-serif; }
+.tpl-chip.active { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
+
+/* ── RX HEADER ── */
+.rx-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.rx-symbol { font-size: 22px; font-weight: 500; color: #1D9E75; font-style: italic; }
+.btn-add-drug { padding: 4px 12px; border-radius: 6px; border: 1px dashed #D4D4D2; background: transparent; color: #1D9E75; font-size: 10px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+/* ── DRUG LIST ── */
+.drug-list { background: #FFF; border: 0.5px solid #E5E5E3; border-radius: 8px; margin-bottom: 10px; }
+.drug-item { padding: 10px 14px; border-bottom: 0.5px solid #E5E5E3; }
+.drug-item:last-child { border-bottom: none; }
+.drug-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.drug-name { font-size: 12px; font-weight: 500; }
+.drug-remove { background: none; border: none; color: #E24B4A; cursor: pointer; font-size: 14px; padding: 0; }
+.drug-controls { display: flex; gap: 8px; flex-wrap: wrap; }
+.drug-select { flex: 1 1 70px; min-width: 0; padding: 3px 4px; border-radius: 6px; border: 0.5px solid #E5E5E3; font-size: 10px; font-family: 'DM Sans', sans-serif; color: #1A1A1A; outline: none; }
+.drug-select-label { font-size: 8px; color: #999; text-transform: uppercase; margin-bottom: 2px; }
+.drug-col { flex: 1 1 70px; min-width: 0; }
+
+/* ── FOLLOW UP ── */
+.followup { margin-top: 10px; }
+.followup-label { font-size: 12px; font-weight: 500; color: #333; margin-bottom: 4px; }
+.followup-chips { display: flex; gap: 5px; }
+.fu-chip { padding: 4px 10px; border-radius: 6px; font-size: 10px; cursor: pointer; border: 0.5px solid #E5E5E3; background: #FFF; color: #6B6B6B; font-family: 'DM Sans', sans-serif; }
+.fu-chip.active { border-color: #1D9E75; background: #E1F5EE; color: #0F6E56; }
+
+/* ── ACTION BAR ── */
+.action-bar { display: flex; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 0.5px solid #E5E5E3; }
+.btn-primary { flex: 1; padding: 11px 20px; border-radius: 8px; border: none; background: #1D9E75; color: #FFF; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+.btn-secondary { padding: 11px 20px; border-radius: 8px; border: 0.5px solid #E5E5E3; background: #FFF; color: #6B6B6B; font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAV BAR ═══════ -->
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="logo-icon">M+</div>
+    <span class="brand">MedCare</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active"><span>℞</span> Prescription</button>
+      <button class="nav-tab"><span>▤</span> OPD</button>
+      <button class="nav-tab"><span>▥</span> IPD</button>
+      <button class="nav-tab"><span>◉</span> Patients</button>
+      <button class="nav-tab"><span>◈</span> Chat</button>
+      <button class="nav-tab"><span>⚙</span> Settings</button>
+    </div>
+  </div>
+  <div class="nav-right">
+    <input class="search-input" placeholder="Search patient by mobile..." />
+    <div class="avatar">DR</div>
+  </div>
+</nav>
+
+<!-- ═══════ CONTENT ═══════ -->
+<div class="content">
+
+  <!-- Patient Header -->
+  <div class="patient-header">
+    <div class="patient-fields">
+      <div class="field f-name">
+        <label class="field-label">Patient name</label>
+        <input class="field-input" value="Fatima Khatun" />
+      </div>
+      <div class="field f-age">
+        <label class="field-label">Age</label>
+        <input class="field-input" value="34" />
+      </div>
+      <div class="field f-gender">
+        <label class="field-label">Gender</label>
+        <select class="field-input">
+          <option>Female</option><option>Male</option><option>Other</option>
+        </select>
+      </div>
+      <div class="field f-address">
+        <label class="field-label">Address</label>
+        <input class="field-input" value="Mirpur-10, Dhaka" />
+      </div>
+      <div class="field f-weight">
+        <label class="field-label">Weight</label>
+        <input class="field-input" value="62 kg" />
+      </div>
+      <div class="field f-date">
+        <label class="field-label">Date</label>
+        <input class="field-input" type="date" value="2026-04-04" />
+      </div>
+      <div class="field f-mobile">
+        <label class="field-label">Mobile</label>
+        <input class="field-input" value="+880 1712-345678" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Column Layout -->
+  <div class="two-col">
+
+    <!-- ═══ LEFT COLUMN ═══ -->
+    <div class="col-left">
+      <div class="col-title col-title-left">Clinical assessment</div>
+
+      <!-- Chief complaints — with items + expanded example -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Chief complaints</span>
+          <div class="exp-tags">
+            <span class="tag">Fever for 3 days <button class="tag-remove">×</button></span>
+            <span class="tag">Running nose <button class="tag-remove">×</button></span>
+            <span class="tag">Body ache <button class="tag-remove">×</button></span>
+            <button class="plus-btn plus-sm">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History — expanded state (showing the panel) -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">History</span>
+        </div>
+        <div class="exp-panel">
+          <div class="exp-added">
+            <span class="exp-added-tag">H/O similar episodes before <button class="tag-remove" style="color:#1D9E75">×</button></span>
+            <span class="exp-added-tag">No H/O TB, Asthma, Epilepsy <button class="tag-remove" style="color:#1D9E75">×</button></span>
+          </div>
+          <div class="exp-input-row">
+            <input class="exp-input" placeholder="Type or pick history..." />
+            <button class="btn-add">Add</button>
+            <button class="btn-done">Done</button>
+          </div>
+          <div class="suggestions">
+            <button class="sug-chip">H/O fever for 3 days</button>
+            <button class="sug-chip">Known diabetic for _ years</button>
+            <button class="sug-chip">Known hypertensive</button>
+            <button class="sug-chip">Non-smoker, non-alcoholic</button>
+            <button class="sug-chip">Family history — DM/HTN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Investigation report findings — empty with + -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Investigation report findings</span>
+          <button class="plus-btn">+</button>
+        </div>
+      </div>
+
+      <!-- On examination — with items -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">On examination</span>
+          <div class="exp-tags">
+            <span class="tag">Temp: 101°F <button class="tag-remove">×</button></span>
+            <span class="tag">Throat — congested <button class="tag-remove">×</button></span>
+            <span class="tag">Lungs — clear <button class="tag-remove">×</button></span>
+            <button class="plus-btn plus-sm">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Note — empty -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Note</span>
+          <button class="plus-btn">+</button>
+        </div>
+      </div>
+
+      <!-- Provisional diagnosis — with item -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Provisional diagnosis</span>
+          <div class="exp-tags">
+            <span class="tag">Acute viral upper respiratory infection <button class="tag-remove">×</button></span>
+            <button class="plus-btn plus-sm">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Associated illness — empty -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Associated illness</span>
+          <button class="plus-btn">+</button>
+        </div>
+      </div>
+
+      <!-- Final diagnosis — empty -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Final diagnosis</span>
+          <button class="plus-btn">+</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Divider -->
+    <div class="col-divider"></div>
+
+    <!-- ═══ RIGHT COLUMN ═══ -->
+    <div class="col-right">
+      <div class="col-title col-title-right">Prescription</div>
+
+      <!-- AI Bar -->
+      <div class="ai-bar">
+        <div class="ai-header">
+          <div class="ai-badge">AI</div>
+          <span class="ai-label">AI prescription assistant</span>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" value="fever cold" />
+          <button class="btn-suggest">Suggest</button>
+        </div>
+        <div class="ai-chips">
+          <button class="ai-chip added">✓ Paracetamol 500mg</button>
+          <button class="ai-chip added">✓ Cetirizine 10mg</button>
+          <button class="ai-chip">+ Amoxicillin 500mg</button>
+          <button class="ai-chip added">✓ Ambroxol 30mg/5ml</button>
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <div class="templates">
+        <button class="tpl-chip active">Fever + cold</button>
+        <button class="tpl-chip">Gastric</button>
+        <button class="tpl-chip">Hypertension</button>
+        <button class="tpl-chip">Diabetes</button>
+      </div>
+
+      <!-- Rx header -->
+      <div class="rx-header">
+        <div class="rx-symbol">℞</div>
+        <button class="btn-add-drug">+ Add drug</button>
+      </div>
+
+      <!-- Drug list -->
+      <div class="drug-list">
+        <!-- Drug 1 -->
+        <div class="drug-item">
+          <div class="drug-top">
+            <span class="drug-name">1. Tab. Paracetamol 500mg</span>
+            <button class="drug-remove">×</button>
+          </div>
+          <div class="drug-controls">
+            <div class="drug-col"><div class="drug-select-label">Dose</div><select class="drug-select"><option>1+0+1</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Duration</div><select class="drug-select"><option>5 days</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Instruction</div><select class="drug-select"><option>After meal</option></select></div>
+          </div>
+        </div>
+        <!-- Drug 2 -->
+        <div class="drug-item">
+          <div class="drug-top">
+            <span class="drug-name">2. Tab. Cetirizine 10mg</span>
+            <button class="drug-remove">×</button>
+          </div>
+          <div class="drug-controls">
+            <div class="drug-col"><div class="drug-select-label">Dose</div><select class="drug-select"><option>0+0+1</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Duration</div><select class="drug-select"><option>5 days</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Instruction</div><select class="drug-select"><option>At night</option></select></div>
+          </div>
+        </div>
+        <!-- Drug 3 -->
+        <div class="drug-item">
+          <div class="drug-top">
+            <span class="drug-name">3. Cap. Amoxicillin 500mg</span>
+            <button class="drug-remove">×</button>
+          </div>
+          <div class="drug-controls">
+            <div class="drug-col"><div class="drug-select-label">Dose</div><select class="drug-select"><option>1+1+1</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Duration</div><select class="drug-select"><option>7 days</option></select></div>
+            <div class="drug-col"><div class="drug-select-label">Instruction</div><select class="drug-select"><option>After meal</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advice — with items -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Advice</span>
+          <div class="exp-tags">
+            <span class="tag">Rest for 3 days <button class="tag-remove">×</button></span>
+            <span class="tag">Drink plenty of fluids <button class="tag-remove">×</button></span>
+            <span class="tag">Avoid cold water <button class="tag-remove">×</button></span>
+            <button class="plus-btn plus-sm">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Advised tests -->
+      <div class="exp-field">
+        <div class="exp-row">
+          <span class="exp-label">Advised tests / investigation</span>
+          <div class="exp-tags">
+            <span class="tag">CBC <button class="tag-remove">×</button></span>
+            <span class="tag">CRP <button class="tag-remove">×</button></span>
+            <button class="plus-btn plus-sm">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Follow-up -->
+      <div class="followup">
+        <div class="followup-label">Follow-up</div>
+        <div class="followup-chips">
+          <button class="fu-chip">3 days</button>
+          <button class="fu-chip active">5 days</button>
+          <button class="fu-chip">7 days</button>
+          <button class="fu-chip">14 days</button>
+          <button class="fu-chip">1 month</button>
+          <button class="fu-chip">As needed</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Action bar -->
+  <div class="action-bar">
+    <button class="btn-primary">Save & print prescription</button>
+    <button class="btn-secondary">Save as template</button>
+    <button class="btn-secondary">Preview PDF</button>
+  </div>
+
+</div>
+
+</body>
+</html>

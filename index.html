@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedCare — Patient Management & Prescription System</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', 'Outfit', system-ui, sans-serif; background: #F8F8F6; }
+#root { max-width: 1440px; margin: 0 auto; padding: 16px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module">
+// Load the app - paste medcare-complete.jsx content here or use dynamic import
+// For standalone use, copy the contents of medcare-complete.jsx below this line
+</script>
+<script>
+// Simple loader that reads the JSX file
+fetch('src/medcare-complete.jsx')
+  .then(r => r.text())
+  .then(code => {
+    // Transform import to const destructuring
+    code = code.replace(/^import\s*\{([^}]+)\}\s*from\s*["']react["'];?/m, 
+      'const {$1} = React;');
+    code = code.replace('export default function', 'function');
+    code += '\nReactDOM.createRoot(document.getElementById("root")).render(React.createElement(MedCare));';
+    
+    const script = document.createElement('script');
+    script.type = 'text/babel';
+    script.textContent = code;
+    document.body.appendChild(script);
+    
+    // Re-process babel scripts
+    if (window.Babel) {
+      const transformed = Babel.transform(code, { presets: ['react'] }).code;
+      eval(transformed);
+    }
+  })
+  .catch(err => {
+    document.getElementById('root').innerHTML = '<div style="padding:40px;text-align:center;color:#666"><h2>MedCare</h2><p>To run: serve this folder with a local server</p><pre>npx serve .</pre><p>Then visit http://localhost:3000</p></div>';
+  });
+</script>
+</body>
+</html>
